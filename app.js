@@ -14,12 +14,17 @@
 
   const state = { q: '', cat: '', own: '' };
   const isPrivate = c => Object.keys(c.tags).some(t => D.tags[t].privacy);
+  const privPts = c => Object.keys(c.tags).filter(t => D.tags[t].privacy).length;
+  const PC = D.privacyCats;
+  const catName = k => D.categories[k] || (PC[k] && PC[k].name) || '';
+  const privacyView = () => state.cat === 'privacy' || !!PC[state.cat];
 
   function matches(c, words) {
     if (state.cat === 'privacy' ? !isPrivate(c) : state.cat && !c.cat.includes(state.cat)) return false;
+    if (PC[state.cat] && !isPrivate(c)) return false;
     if (state.own && owner(c) !== state.own) return false;
     if (!words) return true;
-    const hay = ' ' + norm([c.name, c.what, ...c.instead, ...c.cat.map(k => D.categories[k])].join(' ')) + ' ';
+    const hay = ' ' + norm([c.name, c.what, ...c.instead, ...c.cat.map(catName)].join(' ')) + ' ';
     const terms = norm(words).split(' ').filter(w => w && !['my', 'a', 'the', 'an', 'for', 'to', 'buy', 'buying', 'replace', 'instead', 'of'].includes(w));
     if (!terms.length) return true;
     // a phrase match ("bank of america") or every remaining word matches the start of a word
@@ -49,48 +54,55 @@
 
   function render() {
     const words = state.q.trim();
-    const list = D.companies.filter(c => matches(c, words)).sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+    // in privacy views, the most private come first; otherwise the highest score
+    const list = D.companies.filter(c => matches(c, words)).sort((a, b) => (privacyView() ? privPts(b) - privPts(a) : 0) || score(b) - score(a) || a.name.localeCompare(b.name));
     const nw = norm(words);
     const loc = D.local.filter(l => (state.cat && l.cat === state.cat) || (nw && l.words.some(w => nw.includes(w))));
     let html = '';
     if (list.length) {
-      const what = words ? `for “${esc(words)}”` : state.cat === 'privacy' ? 'that put privacy first' : state.cat ? `in ${esc(D.categories[state.cat])}` : '';
-      html += `<p class="count">${list.length} ${list.length === 1 ? 'alternative' : 'alternatives'}${what ? ' ' + what : ''}, best first</p>`;
+      const what = words ? `for “${esc(words)}”` : state.cat === 'privacy' ? 'that put privacy first' : state.cat ? `in ${esc(catName(state.cat))}` : '';
+      const clear = PC[state.cat] ? ` <button type="button" class="lnk" data-clear>Show everything</button>` : '';
+      html += `<p class="count">${list.length} ${list.length === 1 ? 'alternative' : 'alternatives'}${what ? ' ' + what : ''}, ${privacyView() ? 'most private first' : 'best first'}.${clear}</p>`;
       html += list.map(card).join('');
     } else {
-      html += `<div class="empty"><h3>Nothing listed for “${esc(words || D.categories[state.cat] || 'privacy first')}” yet</h3>
+      html += `<div class="empty"><h3>Nothing listed for “${esc(words || catName(state.cat) || 'privacy first')}” yet</h3>
         <p>This list is small on purpose: every company has to be checked against sources. Try a broader word like “food” or “clothes”, look in the directories below, or use the five questions to check a company yourself.</p></div>`;
     }
     if (loc.length) html += `<p class="count">Also worth a look: ${loc.map(l => `${esc(l.name.toLowerCase())} near you (${ext(l.url, l.link)})`).join('; ')}.</p>`;
     $('#results').innerHTML = html;
   }
+  const setCat = k => {
+    state.cat = k;
+    cats.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cat === k || (!!PC[k] && x.dataset.cat === 'privacy'))));
+    render();
+  };
+  $('#results').addEventListener('click', e => { if (e.target.closest('[data-clear]')) setCat(''); });
 
   // controls
   const cats = $('#cats');
   cats.innerHTML = `<button type="button" class="chip" data-cat="" aria-pressed="true">All</button><button type="button" class="chip" data-cat="privacy" aria-pressed="false">Privacy first</button>` +
     Object.entries(D.categories).filter(([k]) => D.companies.some(c => c.cat.includes(k))).map(([k, v]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="false">${esc(v)}</button>`).join('');
-  cats.addEventListener('click', e => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    state.cat = b.dataset.cat;
-    cats.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    render();
-  });
+  cats.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) setCat(b.dataset.cat); });
   const ownSel = $('#own');
   const OWN_OPT = { wcoop: 'Its workers', fcoop: 'Farmers', esop100: 'Its employees (all)', esopmaj: 'Its employees (most)', steward: 'A nonprofit or mission trust', ccoop: 'Its customers', union: 'A union (in part)' };
   ownSel.innerHTML += Object.entries(OWN_OPT).filter(([k]) => D.companies.some(c => owner(c) === k)).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
   ownSel.addEventListener('change', () => { state.own = ownSel.value; render(); });
   $('#q').addEventListener('input', e => { state.q = e.target.value; render(); });
 
-  // privacy first: needs, with picks that jump to their cards
-  const byId = Object.fromEntries(D.companies.map(c => [c.id, c]));
-  $('#privacy-list').innerHTML = D.privacy.map(p => `<div class="loc"><h3>${esc(p.need)}</h3><p class="muted">Instead of ${esc(p.instead)}</p>
-    <ul class="picks">${p.ids.map(id => `<li><b>${esc(byId[id].name)}</b><span class="muted">${Object.keys(byId[id].tags).filter(t => D.tags[t].privacy).map(t => esc(D.tags[t].name)).join(', ')}</span></li>`).join('')}</ul>
-    <p><button type="button" class="lnk" data-q="${esc(p.q)}">See the details</button></p></div>`).join('');
+  // privacy first: one card per need, with its most private picks
+  const privList = k => D.companies.filter(c => c.cat.includes(k) && isPrivate(c)).sort((a, b) => privPts(b) - privPts(a) || score(b) - score(a) || a.name.localeCompare(b.name));
+  $('#privacy-list').innerHTML = Object.entries(PC).filter(([k]) => privList(k).length).map(([k, p]) => {
+    const all = privList(k), top = all.slice(0, 3);
+    return `<div class="loc"><h3>${esc(p.name)}</h3><p class="muted">Instead of ${esc(p.instead)}</p>
+    <ul class="picks">${top.map(c => `<li><b>${esc(c.name)}</b><span class="muted">${Object.keys(c.tags).filter(t => D.tags[t].privacy).map(t => esc(D.tags[t].name)).join(', ')}</span></li>`).join('')}</ul>
+    <p><button type="button" class="lnk" data-pcat="${k}">${all.length > top.length ? `See all ${all.length}` : 'See the details'}</button></p></div>`;
+  }).join('');
+  $('#privacy-count').textContent = D.companies.filter(isPrivate).length;
   $('#privacy-list').addEventListener('click', e => {
-    const b = e.target.closest('[data-q]'); if (!b) return;
-    state.cat = ''; cats.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cat === '')));
-    $('#q').value = state.q = b.dataset.q; render();
-    $('#find').scrollIntoView(); $('#q').focus({ preventScroll: true });
+    const b = e.target.closest('[data-pcat]'); if (!b) return;
+    $('#q').value = state.q = '';
+    setCat(b.dataset.pcat);
+    $('#results').scrollIntoView();
   });
 
   // static sections
