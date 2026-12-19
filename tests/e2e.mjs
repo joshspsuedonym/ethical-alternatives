@@ -12,7 +12,11 @@ const expect = (name, got, want) => { const ok = JSON.stringify(got) === JSON.st
 const names = () => page.$$eval('.co h3', a => a.map(x => x.textContent.trim()));
 const search = async q => { await page.fill('#q', q); return names(); };
 
-expect('all companies shown', (await names()).length, 52);
+expect('all companies shown', (await names()).length, 59);
+expect('Chrome finds LibreWolf', (await search('chrome')).includes('LibreWolf'), true);
+await page.fill('#q', '');
+{ const g = await search('chatgpt'); expect('ChatGPT', g.slice().sort(), ['Brave Leo', 'Duck.ai', 'GPT4All', 'Jan', 'Kagi', 'Lumo (Proton)', 'Ollama']); }
+await page.fill('#q', '');
 expect('best first', (await names()).slice(0, 2).sort(), ['Cooperative Home Care Associates', 'Equal Exchange']);
 expect('coffee', await search('coffee'), ['Equal Exchange']);
 expect('chocolate', (await search('chocolate')).sort(), ['Equal Exchange', "Tony's Chocolonely"]);
@@ -44,17 +48,21 @@ expect('worker co-ops', (await names()).sort(), ['Co-op Ride (The Drivers Cooper
 await page.selectOption('#own', '');
 expect('REI loses a point', await page.$eval('#co-rei .score b', e => e.textContent), '2/10');
 expect('REI warning shown', /no contract/.test(await page.$eval('#co-rei', e => e.textContent)), true);
-expect('points table', await page.$$eval('#pts tr', r => r.length), 25);
+expect('points table', await page.$$eval('#pts tr', r => r.length), 26);
 await page.click('.chip[data-cat="privacy"]');
-expect('privacy chip', (await names()).length, 36);
+expect('privacy chip', (await names()).length, 43);
 await page.click('.chip[data-cat=""]');
-expect('16 privacy needs', await page.$$eval('#privacy-list .loc', r => r.length), 16);
+expect('17 privacy needs', await page.$$eval('#privacy-list .loc', r => r.length), 17);
+await page.click('#privacy-list [data-pcat="ai"]');
+expect('AI first pick is Lumo', (await names())[0], 'Lumo (Proton)');
+await page.screenshot({ path: SHOTS + 'ai.png' });
+await page.click('[data-clear]');
 await page.click('#privacy-list [data-pcat="search"]');
-expect('privacy card filters, most private first, no Ecosia', await names(), ['Mojeek', 'DuckDuckGo', 'Kagi', 'Startpage']);
+expect('privacy card filters, most private first, no Ecosia', await names(), ['Kagi', 'Mojeek', 'DuckDuckGo', 'Startpage']);
 expect('privacy chip lit', await page.$eval('.chip[data-cat="privacy"]', b => b.getAttribute('aria-pressed')), 'true');
 await page.screenshot({ path: SHOTS + 'privacy-search.png' });
 await page.click('[data-clear]');
-expect('show everything', (await names()).length, 52);
+expect('show everything', (await names()).length, 59);
 await page.$eval('#privacy', e => e.scrollIntoView());
 await page.screenshot({ path: SHOTS + 'privacy.png' });
 expect('6 directories', await page.$$eval('#local-list .loc', r => r.length), 6);

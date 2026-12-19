@@ -21,7 +21,7 @@ Slogans and impact reports don't count. Problems are listed too, under "Worth kn
 
 ## Privacy first
 
-A separate section covers 36 privacy-first swaps in 16 categories: messaging, email, email aliases, search, browsers, ad and tracker blocking, VPNs, DNS, passwords, cloud storage and photos, notes and documents, video calls, phone software, maps, smart home and website analytics. Each card shows the most private picks first and what makes them private. Privacy features each add a point: end-to-end encryption, open source, independent audits, no personal details needed, no tracking ads, tracker blocking, no logs, data that stays on your device, and stand-in addresses. The site itself has no accounts, cookies, ads or analytics, saves nothing and makes no outside requests.
+A separate section covers 43 privacy-first swaps in 17 categories: AI assistants (including AI you can run on your own computer), messaging, email, email aliases, search, browsers, ad and tracker blocking, VPNs, DNS, passwords, cloud storage and photos, notes and documents, video calls, phone software, maps, smart home and website analytics. Each card shows the most private picks first and what makes them private. Privacy features each add a point: end-to-end encryption, open source, independent audits, no personal details needed, no tracking ads, tracker blocking, no logs, data that stays on your device, stand-in addresses, and AI that doesn't train on your chats. The site itself has no accounts, cookies, ads or analytics, saves nothing and makes no outside requests.
 
 ## How the score works
 
