@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethical Alternatives</title>
+<meta name="description" content="Swap big brands for companies owned by their workers, farmers or a mission, with a transparent score and a source for every claim.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231d6b3a'/%3E%3Cpath d='M9 17c0-5 4-9 13-9 0 9-4 13-9 13-1.3 0-2.4-.3-3.3-.8M10 22c2-5 5-8 9-10' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#results">Skip to the results</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#" aria-label="Ethical Alternatives, home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="20" height="20"><path d="M9 17c0-5 4-9 13-9 0 9-4 13-9 13-1.3 0-2.4-.3-3.3-.8M10 22c2-5 5-8 9-10" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span>Ethical Alternatives</a>
+    <nav aria-label="Sections"><a href="#find">Find a swap</a><a href="#privacy">Privacy first</a><a href="#local">Near you</a><a href="#check">Check any company</a><a href="#how">How it works</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" id="find" aria-labelledby="h-find">
+    <h1 id="h-find">Spend with companies that put people first</h1>
+    <p class="lede">Type what you're buying or a brand you want to replace. You'll get companies owned by their workers, farmers, members or a mission, with a score you can check and a source for every claim.</p>
+    <form class="pick" id="pick" role="search" onsubmit="return false">
+      <label class="fld grow"><span>What are you buying, or what do you want to replace?</span>
+        <input id="q" type="search" placeholder="e.g. coffee, Amazon, Uber, my bank" autocomplete="off"></label>
+      <label class="fld"><span>Owned by</span>
+        <select id="own"><option value="">Anyone listed</option></select></label>
+    </form>
+    <div class="chips" id="cats" role="group" aria-label="Categories"></div>
+  </section>
+
+  <section class="wrap" id="results" aria-live="polite"></section>
+
+  <section class="wrap band" id="privacy" aria-labelledby="h-privacy">
+    <h2 id="h-privacy">Privacy first</h2>
+    <p class="muted">Most "free" apps are paid for with your data: what you search, who you talk to and where you go is used to target ads. These swaps are built so there's less of your data to collect, sell or leak.</p>
+    <div class="grid" id="privacy-list"></div>
+    <div class="ours">
+      <h3>This site doesn't track you either</h3>
+      <ul>
+        <li>No accounts, cookies, ads or analytics.</li>
+        <li>Nothing you type is saved or sent anywhere. Searches run entirely in your browser.</li>
+        <li>No outside requests at all, not even for fonts, so no other company sees your visit.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap band" id="local" aria-labelledby="h-local">
+    <h2 id="h-local">Find them near you</h2>
+    <p class="muted">The best swap is often local. These directories cover thousands of businesses this list can't.</p>
+    <div class="grid" id="local-list"></div>
+  </section>
+
+  <section class="wrap band" id="check" aria-labelledby="h-check">
+    <h2 id="h-check">Check any company yourself</h2>
+    <p class="muted">Five questions that separate real commitments from marketing.</p>
+    <ol class="checks" id="check-list"></ol>
+  </section>
+
+  <section class="wrap band" id="how" aria-labelledby="h-how">
+    <h2 id="h-how">How it works</h2>
+    <p>A company is only listed for something structural that can be checked: who owns it, an audited certification, or a written policy like a pay cap. Slogans and impact reports don't count. Every claim links to its source, and problems are listed too, under "Worth knowing".</p>
+    <h3>How the score works</h3>
+    <p>Points are added for each thing a company is listed for, out of 10. Ownership counts most, because it decides who the profits go to and who has the final say.</p>
+    <table class="pts"><thead><tr><th scope="col">Listed for</th><th scope="col">Points</th><th scope="col">What it means</th></tr></thead><tbody id="pts"></tbody></table>
+    <p class="small muted">A serious unresolved problem, like an ongoing fight with its union, takes a point off. Ratings: 6 or more is Excellent, 4–5 is Strong, and 1–3 is Good. Every company here is better than the usual option; the score shows by how much.</p>
+    <p class="small muted">Last checked <time id="checked"></time>. Missing a company, or spotted a mistake? <a href="https://github.com/joshspsuedonym/ethical-alternatives/issues" target="_blank" rel="noopener">Tell us</a>.</p>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p class="small muted">Ethical Alternatives · <a href="https://github.com/joshspsuedonym/ethical-alternatives" target="_blank" rel="noopener">Code</a> · Companies change owners and policies, so check the sources before relying on them.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

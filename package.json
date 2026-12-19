@@ -1,0 +1,15 @@
+{
+  "name": "ethical-alternatives",
+  "version": "1.0.0",
+  "description": "Swap big brands for companies owned by their workers, farmers or a mission, with sources.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/validate.mjs",
+    "e2e": "node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
