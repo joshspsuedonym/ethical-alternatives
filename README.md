@@ -2,6 +2,8 @@
 
 **Use it online:** https://joshspsuedonym.github.io/ethical-alternatives/
 
+[![Screenshot of ethical-alternatives](.github/screenshot.png)](https://joshspsuedonym.github.io/ethical-alternatives/)
+
 > [!WARNING]
 > **This project is vibe-coded.** The code, the company list and the scores were written with an AI model (Claude) and haven't been reviewed by an expert. Mistakes are likely, and companies change owners and policies. Check the linked sources before relying on anything here, and please [report mistakes or missing companies](https://github.com/joshspsuedonym/ethical-alternatives/issues).
 
